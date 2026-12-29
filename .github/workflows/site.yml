@@ -1,0 +1,22 @@
+name: site
+on: push
+permissions:
+  contents: write
+  pages: write
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f sait.zip ] || exit 0
+          unzip -o sait.zip
+          git rm -q sait.zip
+          git add index.html "index (1).html"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Обновить сайт"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
